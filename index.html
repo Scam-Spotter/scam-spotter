@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scam Spotter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#211a3d;--soft:#5f5880;--sky:#dcd6ff;--pale:#f4f2ff;--red:#d92b3a;--blush:#ffdfe1;--amber:#ffd666;--ok:#1b7f5c;--mint:#d3f3e5}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:700}h2{font-size:clamp(25px,4vw,34px);line-height:1.1;font-weight:700}h3{font-size:19px}p{max-width:62ch}
+.in{max-width:820px;margin:auto;padding-inline:18px}.soft{color:var(--soft)}
+button{font:inherit;font-weight:500;color:var(--ink);border:0;border-radius:99px;min-height:48px;padding:10px 22px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);cursor:pointer}button:disabled{opacity:.4;cursor:default}
+.go{background:var(--ink);color:#fff}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}:focus-visible{outline:3px solid #6a4dff;outline-offset:3px}
+textarea{display:block;width:100%;font:inherit;font-size:19px;line-height:1.55;color:var(--ink);background:none;border:0;resize:vertical;min-height:150px;padding:0;outline:0}textarea::placeholder{color:#7b7499}
+.bubble{position:relative;background:#fff;border-radius:30px;padding:24px 26px}.bubble:focus-within{box-shadow:0 0 0 4px #6a4dff}.bubble::after{content:"";position:absolute;left:44px;bottom:-22px;border:12px solid transparent;border-top-color:#fff;border-left-color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--sky);padding-block:14px 56px}.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:36px}.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:20px}
+nav{display:flex;gap:4px}nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:11px 16px;border-radius:99px}nav a[aria-current=page]{background:var(--ink);color:#fff}
+.top h1+p{margin:12px 0 24px;font-size:19px}.top .row{margin-top:32px}
+</style>
+<header class="top"><div class="in">
+<div class="bar"><span class="logo"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M5 2v30" stroke="#211a3d" stroke-width="4" stroke-linecap="round"/><path d="M7 4c7-4 11 4 20 0v15c-9 4-13-4-20 0z" fill="#d92b3a"/></svg>Scam Spotter</span>
+<nav aria-label="Pages"><a href="#check">Check</a><a href="#about">How it works</a></nav></div>
+<div id="h-check"><h1>Is this message a scam?</h1><p>Paste a text or email. Scam Spotter looks for red flags and tells you why.</p>
+<div class="bubble"><textarea id="msg" aria-label="Message to check" placeholder="Paste the message here" maxlength="6000"></textarea></div>
+<div class="row"><button class="go" id="go">Check it</button><button id="eg">Try an example</button><button id="clear">Clear</button></div></div>
+<div id="h-about" hidden><h1>How it works</h1><p>Scam Spotter gives points for warning signs. More points means more likely a scam.</p></div>
+</div></header>
+<main>
+<style>
+main{padding-block:36px 72px}.verdict{border-radius:26px;padding:26px 28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}.verdict h2{font-size:clamp(28px,5vw,40px)}.verdict p{margin-top:6px}
+.scam{background:var(--red);color:#fff}.careful{background:var(--amber)}.ok{background:var(--mint)}.read{font-size:20px;line-height:1.75;margin:30px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:none}mark{background:var(--blush);color:inherit;border-bottom:3px solid var(--red);padding:2px 1px;border-radius:4px 4px 0 0}
+.flags{list-style:none;padding:0;display:grid;gap:18px;margin-top:16px}.flags li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px}.flags svg{margin-top:2px}.flags b{font-size:19px}.next{background:var(--pale);border-radius:26px;padding:22px 26px;margin-top:32px}.next p{margin-top:6px}
+</style>
+<section class="in" id="v-check" aria-live="polite"></section>
+<style>
+.sec{margin-top:36px}@media(max-width:560px){.verdict{padding:22px 20px;gap:14px}}
+</style>
+<style>.scale{display:grid;grid-template-columns:3fr 3fr 4fr;border-radius:20px;overflow:hidden}.scale div{padding:18px}.scale b{display:block;font-size:19px;line-height:1.2}.rules{list-style:none;padding:0;display:grid;gap:0;margin-top:12px}.rules li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px 0;border-top:2px solid var(--pale)}.rules span{font-weight:700;white-space:nowrap}#v-about ul.plain{margin-top:10px;padding-left:22px}#v-about .plain li{margin-top:8px}</style>
+<section class="in" id="v-about" hidden>
+<div class="scale"><div class="ok"><b>No red flags</b>0 to 2 points</div><div class="careful"><b>Be careful</b>3 to 5 points</div><div class="scam"><b>Likely scam</b>6 or more</div></div>
+<div class="sec"><h2>The warning signs</h2><ul class="rules" id="rules"></ul></div>
+<div class="sec"><h2>What it can’t do</h2><ul class="plain"><li>It can’t promise a message is safe. Some scams have no warning words, like “Hi, is this Karen?”</li><li>It can be wrong about real messages that sound urgent.</li><li>It only reads words and links. It doesn’t open links or check who sent the message.</li><li>It only understands English.</li></ul></div>
+<div class="next sec"><h3>Your messages stay private</h3><p>Everything is checked in your own browser. Nothing you paste is sent anywhere.</p></div>
+</section>
+</main>
+<footer style="background:var(--sky);padding-block:26px"><div class="in"><p><b>Student project.</b> Not connected to ScamSpotter.org.</p><p>The checker works with rules and points. It doesn’t send your messages to an AI.</p></div></footer>
+<script>
+/* Scam Spotter rules
+   Each rule is one warning sign. When a message matches, it adds points and says why.
+   To improve the app, change the words or points here. */
+const ScamSpotter = (() => {
+  const CAREFUL = 3, SCAM = 6; // points needed for each warning
+
+  const RULES = [
+    { id: 'rush', name: 'It rushes you', points: 2, why: 'Scammers want you to act before you think.',
+      find: /\b(urgent(ly)?|immediate(ly)?( action)?|act (now|fast|quickly)|right away|asap|final (notice|warning|reminder|attempt)|last chance|expires? (today|tonight|soon|in)|before it'?s too late|within (the next )?(\d+|one|two|twelve|twenty[- ]four|forty[- ]eight) ?(hours?|hrs?|minutes?|mins?)|in the next \d+ ?(hours?|hrs?|minutes?|mins?)|limited (time|spots|slots)|don'?t (delay|wait|miss)|hurry)\b/gi },
+    { id: 'threat', name: 'It threatens you', points: 3, why: 'Real companies rarely scare you by text.',
+      find: /\b((will be|has been|have been|is|was|been|gets?) (temporarily |permanently )?(suspended|locked|restricted|terminated|deactivated|disabled|limited|deleted|on hold|returned to sender)|account[^.\n]{0,20}closed|legal action|arrest(ed)?|warrant|lawsuit|prosecut\w+|late (fees?|penalt\w+)|penalt(y|ies)|additional (fees?|charges)|lose (access|your)|avoid (suspension|penalt\w+|fees?|fines?|interruption|cancellation|charges)|registration (will be )?suspen\w+)\b/gi },
+    { id: 'secret', name: 'It asks for private information', points: 4, why: 'No real company asks for passwords, codes or card numbers in a message.',
+      find: /\b((send|give|tell|share|reply with|text|provide|enter|submit|confirm|verify|update|need|forward)\b[^.!?\n]{0,40}\b(password|pin|passcode|(verification |security |login |6[- ]digit |six[- ]digit )?code|ssn|social security( number)?|card (number|details|info\w*)|(bank|billing|payment|account|personal|login) (details|info\w*|number|credentials)|date of birth|id card|credentials|(your )?(account|identity)))\b/gi },
+    { id: 'pay', name: 'It asks for hard-to-trace money', points: 5, why: 'Gift cards, crypto and wire transfers are very hard to get back.',
+      find: /\b((buy|purchase|pick up|get|send|grab|pay|need|scratch)\b[^.!?\n]{0,40}\b(gift ?cards?|(apple|itunes|steam|google play|amazon|visa) cards?)|(bitcoin|btc|usdt|ethereum|crypto(currency)?)|(send|pay|transfer|need)\b[^.!?\n]{0,40}\b(western union|moneygram|wire transfer|zelle|cash ?app|cashapp)|wire (me|the|us|money))\b/gi },
+    { id: 'fee', name: 'It wants a payment', points: 2, why: 'Small surprise fees are a common trick to get your card number.',
+      find: /\b((pay|settle|cover|clear)\b[^.!?\n]{0,30}(\$ ?\d[\d,.]*|fee|balance|toll|fine|tax|bill|invoice|amount|now)|(unpaid|outstanding|overdue|past[- ]due) (toll|balance|invoice|fine|amount|bill|fees?|ticket|payment)|(processing|delivery|redelivery|release|customs|activation|shipping|small|handling) (fee|charge)|send (me )?\$ ?\d+)/gi },
+    { id: 'prize', name: 'It sounds too good to be true', points: 4, why: 'You can’t win a contest you never entered.',
+      find: /\b((you('ve| have)?|u|number|entry|email) (been |was |were |has been |have been |just )?(won|selected|chosen|winner|awarded|picked)|congrat(s|ulations)[^.\n]{0,60}(won|win|winner|selected|prize|reward|gift|free|qualif\w+)|claim (your|the|ur|it|now)|(free|exclusive) (gift|iphone|ipad|prize|reward|voucher|cash|money|vacation|cruise|ps5)|cash prize|lottery|jackpot|sweepstakes|inheritance|unclaimed (funds|money|package|property|refund)|(you are|you're) (owed|eligible|entitled|due)[^.\n]{0,30}(refund|money|\$|grant|payment|compensation)|(tax|irs) refund|double your|guaranteed (returns?|profits?|income|approval)|risk[- ]free)\b/gi },
+    { id: 'job', name: 'It offers easy money', points: 4, why: 'Fake jobs promise big pay for little work.',
+      find: /(\b(earn|make|get paid|paid|pays?|salary)\b[^.!?\n]{0,30}\$ ?\d[\d,.]*( ?[-–to]+ ?\$? ?\d[\d,.]*)?[^.!?\n]{0,15}\b(per|a|each|every|\/)? ?(day|daily|week|weekly|hour|hr)\b|\$ ?\d[\d,.]*( ?[-–] ?\$?\d+)? ?(daily|\/ ?day|(per|a) day)|\b(no experience (needed|required|necessary)|work from (home|your phone)|remote (job|position|work)|flexible hours|be your own boss|financial freedom|investment (opportunity|group|platform|tips)|trading (group|platform|signals?|mentor))\b)/gi },
+    { id: 'click', name: 'It pushes you to click or reply', points: 1, why: 'The link or reply is how the scam starts.',
+      find: /\b((click|tap|visit|follow|open|use|go to)\b[^.!?\n]{0,20}\b(here|link|below|attachment|url)|log ?in (here|now|to)|sign in (here|now|to)|reply (y|yes|1|stop|now|with)\b|(text|message|contact|call|add|dm) (me|us|him|her)\b[^.\n]{0,20}\b(whatsapp|telegram|at|on|now)\b|whatsapp|telegram|\bcall [^.!?\n]{0,30}\b(now|today|immediately)\b)/gi },
+    { id: 'pretend', name: 'It may be pretending to be someone', points: 2, why: 'Scammers use names you trust. Check with them a different way.',
+      find: /\b((this is|it'?s|i'?m|im) (your )?(ceo|boss|manager|principal|director|grandson|granddaughter|mom|mum|dad)\b|(this is|i'?m) (officer|agent|the irs|from (the )?(irs|microsoft|apple|amazon|your bank|social security|tech support|bank))|(new|different|friend'?s|temporary) (number|phone)[^.\n]{0,40}|(lost|broke|dropped|broken) (my )?phone|in (a )?meeting[^.\n]{0,30}(can'?t|cannot|need)|keep (this|it) (a )?(secret|between us|confidential|private)|don'?t tell (anyone|mom|dad|anybody))/gi },
+    { id: 'problem', name: 'It claims there is a problem', points: 2, why: 'A fake problem is used to make you worry.',
+      find: /\b((unusual|suspicious|unauthorized|unrecognized|fraudulent) (activity|login|log-in|sign[- ]?in|transaction|charge|purchase|payment|access|attempt)|(unable|failed|could ?n[o']t|couldn't|cannot|can'?t) (to )?(be )?(deliver|delivered|process|complete|verify|validate)\w*|(incomplete|incorrect|invalid|wrong|missing) (address|zip|zip code|house number|information|details|delivery)|(delivery|payment|shipment) (failed|problem|issue|declined|exception|on hold)|(package|parcel|shipment|delivery|order|account|card|payment|refund)[^.!?\n]{0,30}\b(on hold|held|pending|problem|issue|declined|blocked|waiting|stuck)|did you (attempt|make|authorize|request|approve)[^.?\n]{0,40}(purchase|payment|transfer|charge|\$)|virus(es)?|has been hacked|been compromised|infected)\b/gi },
+    { id: 'greet', name: 'It doesn’t use your name', points: 1, why: 'Mass messages use greetings like “Dear customer.”',
+      find: /\b(dear|hello|hi|attention) (valued |sir|madam|customer|user|client|member|account holder|winner|friend|beneficiary)( ?\/? ?(or )?(madam|customer|member|client|user))?/gi },
+    { id: 'shout', name: 'It shouts at you', points: 1, why: 'Lots of capitals or !!! is meant to grab attention.', find: /(\b[A-Z]{3,}\b[ !,.]+){2,}\b[A-Z]{3,}\b|!{2,}/g }
+  ];
+
+  // Real web addresses for names that scammers often copy
+  const BRANDS = { usps: 'usps.com', ups: 'ups.com', fedex: 'fedex.com', dhl: 'dhl.com', amazon: 'amazon.com amzn.to a.co', paypal: 'paypal.com', netflix: 'netflix.com', apple: 'apple.com', icloud: 'icloud.com apple.com', microsoft: 'microsoft.com', google: 'google.com', walmart: 'walmart.com', target: 'target.com', venmo: 'venmo.com', zelle: 'zellepay.com', chase: 'chase.com', 'wells fargo': 'wellsfargo.com', wellsfargo: 'wellsfargo.com', 'bank of america': 'bankofamerica.com bofa.com', bankofamerica: 'bankofamerica.com', citi: 'citi.com', facebook: 'facebook.com fb.com', instagram: 'instagram.com', whatsapp: 'whatsapp.com', irs: 'irs.gov', ezpass: 'e-zpassny.com ezpassnj.com', 'e-zpass': 'e-zpassny.com ezpassnj.com', roblox: 'roblox.com', steam: 'steampowered.com steamcommunity.com', discord: 'discord.com discord.gg', spotify: 'spotify.com', coinbase: 'coinbase.com', verizon: 'verizon.com vzw.com', 't-mobile': 't-mobile.com', att: 'att.com' };
+  const SHORT = /^(bit\.ly|tinyurl\.com|t\.ly|is\.gd|cutt\.ly|rb\.gy|goo\.gl|ow\.ly|shorturl\.at|rebrand\.ly|s\.id|tiny\.cc)$/;
+  const ODD = /\.(xyz|top|click|club|icu|vip|buzz|live|loan|work|rest|cyou|sbs|cfd|bond|monster|quest|win|bid|lol|site|online|shop|store|info|cc|ru|cn|tk|ml|ga|cf|gq|pw|ws)$/;
+  const LINK = /\b(?:https?:\/\/|www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,}|\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?(?:\/[^\s<>"')]*)?/gi;
+  const ENDS = /\.(com|org|net|gov|edu|us|co|io|me|uk|ca|au|app|ly|gd|gl|gy|at|id|to|gg|tv|biz|dev|ai|xyz|top|click|club|icu|vip|buzz|live|loan|work|rest|cyou|sbs|cfd|bond|monster|quest|win|bid|lol|site|online|shop|store|info|cc|ru|cn|tk|ml|ga|cf|gq|pw|ws)$/;
+  const plain = s => s.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's').replace(/rn/g, 'm').replace(/vv/g, 'w');
+  const owns = (host, list) => list.split(' ').some(d => host === d || host.endsWith('.' + d));
+
+  function links(text) {
+    const out = [];
+    for (const m of text.matchAll(LINK)) {
+      const host = m[1].toLowerCase().replace(/^www\./, ''), ip = /^\d+(\.\d+){3}$/.test(host);
+      if (text[m.index - 1] === '@' || (!ip && !ENDS.test(host)) || (ip && !/^https?:/i.test(m[0]))) continue;
+      const at = { start: m.index, end: m.index + m[0].replace(/[.,!?]+$/, '').length }, words = text.toLowerCase();
+      const copy = Object.keys(BRANDS).find(b => { const k = b.replace(/[ -]/g, ''), h = host.replace(/-/g, ''); return !owns(host, BRANDS[b]) && (k.length > 3 ? h.includes(k) || plain(h).includes(k) : new RegExp('(^|[.-])' + k + '([.-]|$)').test(host)); });
+      const said = Object.keys(BRANDS).find(b => new RegExp('\\b' + b + '\\b').test(words.replace(m[0].toLowerCase(), ' ')) && b.length > 2);
+      const real = Object.values(BRANDS).some(l => owns(host, l)) || /\.(gov|edu)$/.test(host);
+      let p = 0, why = '';
+      if (copy) { p = 6; why = `“${host}” copies the name ${copy.toUpperCase()}, but it isn’t their real website.`; }
+      else if (ip) { p = 5; why = 'The link is just numbers. Real companies use a name.'; }
+      else if (/\.(gov|com|org)[-.]/.test(host)) { p = 5; why = `“${host}” hides a normal-looking ending in the middle of a strange address.`; }
+      else if (ODD.test(host)) { p = 4; why = `“${host}” has an unusual ending that scam sites often use.`; }
+      else if (SHORT.test(host)) { p = 2; why = 'The link is shortened, so you can’t see where it really goes.'; }
+      else if (said && !real) { p = 3; why = `The message talks about ${said.toUpperCase()}, but the link goes to “${host}.”`; }
+      else if ((host.match(/-/g) || []).length > 1) { p = 3; why = `“${host}” has a lot of dashes, which is common in fake sites.`; }
+      out.push({ ...at, p, why, real });
+    }
+    return out;
+  }
+
+  function check(text) {
+    text = String(text).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"'); const signs = [], marks = [];
+    const ls = links(text), bad = ls.filter(l => l.p).sort((a, b) => b.p - a.p);
+    if (bad.length) { signs.push({ id: 'link', name: 'It has a strange link', points: bad[0].p, why: bad[0].why, quote: text.slice(bad[0].start, bad[0].end) }); bad.forEach(b => marks.push({ start: b.start, end: b.end })); }
+    // Real security texts say "do not share this code," which is the opposite of asking for it
+    const warns = /\b((do not|don't|never) (share|give|send|tell|forward|disclose)|(will|would) never (ask|call|text|contact)|if (this was|you did)n't)/i.test(text);
+    for (const r of RULES) {
+      const hits = [...text.matchAll(r.find)].filter(m => m[0].trim() && !ls.some(l => m.index >= l.start && m.index < l.end));
+      if (!hits.length || (r.id === 'secret' && warns)) continue;
+      signs.push({ id: r.id, name: r.name, points: r.points, why: r.why, quote: hits[0][0].trim() }); hits.forEach(h => marks.push({ start: h.index, end: h.index + h[0].trimEnd().length }));
+    }
+    const score = signs.reduce((a, s) => a + s.points, 0), level = score >= SCAM ? 'scam' : score >= CAREFUL ? 'careful' : 'ok';
+    marks.sort((a, b) => a.start - b.start); const joined = []; for (const m of marks) { const l = joined.at(-1); if (l && m.start <= l.end) l.end = Math.max(l.end, m.end); else joined.push({ ...m }); }
+    return { text, score, level, warned: level !== 'ok', signs: signs.sort((a, b) => b.points - a.points), marks: joined };
+  }
+  return { check, RULES, CAREFUL, SCAM };
+})();
+if (typeof module !== 'undefined') module.exports = ScamSpotter;
+</script><script>
+/* Scam Spotter screens: connects the buttons to scam-rules.js */
+{
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('spot-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('spot-' + k, JSON.stringify(v)); } catch {} } };
+const flag = '<svg width="24" height="28" viewBox="0 0 30 34" aria-hidden="true"><path d="M5 2v30" stroke="#211a3d" stroke-width="4" stroke-linecap="round"/><path d="M7 4c7-4 11 4 20 0v15c-9 4-13-4-20 0z" fill="#d92b3a"/></svg>';
+const ICON = { scam: '<path d="M32 6 60 56H4z" fill="#fff"/><path d="M32 24v14" stroke="#d92b3a" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#d92b3a"/>', careful: '<circle cx="32" cy="32" r="27" fill="#211a3d"/><path d="M32 17v18" stroke="#ffd666" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="46" r="3.6" fill="#ffd666"/>', ok: '<circle cx="32" cy="32" r="27" fill="#1b7f5c"/><path d="m20 33 8 8 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' };
+const SAY = { scam: ['Likely scam', 'Don’t click, reply or pay.'], careful: ['Be careful', 'Something looks off. Check before you do anything.'], ok: ['No red flags', 'Nothing suspicious found, but no checker catches everything.'] };
+const EGS = ['USPS: Your package is on hold because of an incomplete address. Pay the $1.99 redelivery fee within 2 hours or it will be returned to sender: usps-fee-pay.xyz', 'Hey, practice got moved to 5. Can you still bring the snacks?', 'Hi, I’m a recruiter! Work from home and earn $300 a day, no experience needed. Message me on WhatsApp to start.', 'Your verification code is 482913. Do not share this code with anyone.'];
+let eg = 0;
+
+// ---------- Check page ----------
+function show() {
+  const text = $('msg').value.trim(); store.set('msg', $('msg').value); if (!text) { $('v-check').innerHTML = '<p class="soft">Paste a message above, then press Check it.</p>'; return; }
+  const r = ScamSpotter.check(text), [t, d] = SAY[r.level]; let html = '', at = 0; for (const m of r.marks) { html += esc(r.text.slice(at, m.start)) + '<mark>' + esc(r.text.slice(m.start, m.end)) + '</mark>'; at = m.end; } html += esc(r.text.slice(at));
+  $('v-check').innerHTML = `<div class="verdict ${r.level}"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">${ICON[r.level]}</svg><div><h2>${t}</h2><p>${d}</p></div></div>
+    ${EGS.includes($('msg').value) ? '<p class="soft" style="margin-top:12px">This is a made-up example.</p>' : ''}<p class="read">${html}</p>
+    ${r.signs.length ? `<h2>${r.signs.length} red flag${r.signs.length > 1 ? 's' : ''}, ${r.score} point${r.score > 1 ? 's' : ''}</h2><ul class="flags">${r.signs.map(s => `<li>${flag}<div><b>${esc(s.name)}</b><p>${esc(s.why)}</p></div></li>`).join('')}</ul>` : ''}
+    <div class="next"><h3>${r.warned ? 'What to do' : 'Still not sure?'}</h3><p>Contact the person or company yourself, using a number or website you already know. Don’t use the ones in the message.${r.warned ? ' In the US, you can forward scam texts to 7726.' : ''}</p></div>`;
+}
+$('go').onclick = () => { show(); if ($('msg').value.trim()) $('v-check').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); };
+$('eg').onclick = () => { $('msg').value = EGS[eg = (eg + 1) % EGS.length]; show(); }; $('clear').onclick = () => { $('msg').value = ''; show(); $('msg').focus(); };
+$('msg').oninput = () => { store.set('msg', $('msg').value); $('v-check').innerHTML = '<p class="soft">Press Check it to see the result.</p>'; };
+
+// ---------- How it works ----------
+$('rules').innerHTML = [{ name: 'It has a strange link', why: 'Fake sites copy real names or use odd endings like .xyz.', points: '2 to 6' }, ...ScamSpotter.RULES.slice().sort((a, b) => b.points - a.points)].map(r => `<li><div><b>${esc(r.name)}</b><p class="soft">${esc(r.why)}</p></div><span>${r.points} point${r.points === 1 ? '' : 's'}</span></li>`).join('');
+
+const PAGES = ['check', 'about'];
+const route = () => { const p = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'check'; PAGES.forEach(x => { $('v-' + x).hidden = $('h-' + x).hidden = x !== p; }); document.querySelectorAll('nav a').forEach(a => a.hash === '#' + p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
+addEventListener('hashchange', route); route(); $('msg').value = store.get('msg', '') || EGS[0]; show();
+}
+</script></body></html>
